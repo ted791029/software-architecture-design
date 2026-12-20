@@ -24,6 +24,7 @@
 | [`GYM6C-logger/`](./GYM6C-logger/) | **日誌框架** | 複合模式 (Composite Pattern) |
 | [`GYM6-prescriber-system/`](./GYM6-prescriber-system/) | **處方診斷系統** | 門面模式 (Facade Pattern) |
 | [`GYM7-service-discovery/`](./GYM7-service-discovery/) | **服務探索/負載平衡機制** | 裝飾者模式 (Decorator Pattern) |
+| [`GYM8-fsm/`](./GYM8-fsm/) | **社群機器人引擎＆有限狀態機框架 (魔王題)** | 狀態 / 複合 / 門面 / 責任鏈 (複合設計模式) |
 
 ---
 
@@ -93,6 +94,11 @@
 - **子專案路徑**：`./GYM7-service-discovery/`
 - **主題簡介**：開發一個支援多種機制搭配的 Http Client 套件，包含服務探索（失效的 IP 10 分鐘後恢復）、輪流式負載平衡與黑名單。以裝飾者模式將每種機制做成可層層包裝的裝飾者，讓 Client 能任意排列組合，避免類別組合爆炸，擴充新機制或新的 Http Client 實作時也不需修改既有程式碼。
 - **詳細說明**：請參考 [GYM7 README](./GYM7-service-discovery/README.md)
+
+### 14. 魔王題——社群機器人引擎＆有限狀態機框架
+- **子專案路徑**：`./GYM8-fsm/`
+- **主題簡介**：開發一款社群機器人，依「正常、錄音、知識王」等狀態回應聊天、貼文與廣播事件。將狀態與轉移的重複邏輯萃取成支援任意深度子狀態機的有限狀態機框架，再以門面模式包裝成社群機器人模組，形成「FSM 模組 → 機器人模組 → 應用層」三層架構，讓開發者能以簡潔的語法定義機器人行為。
+- **詳細說明**：請參考 [GYM8 README](./GYM8-fsm/README.md)
 
 ---
 
