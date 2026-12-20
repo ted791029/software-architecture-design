@@ -29,6 +29,7 @@
 | [`GYM9B-ascii-ui-theme/`](./GYM9B-ascii-ui-theme/) | **ASCII 介面主題** | 抽象工廠模式 (Abstract Factory Pattern) |
 | [`GYM9-genetic-algorithm/`](./GYM9-genetic-algorithm/) | **基因演算法套件** | 工廠方法模式 (Factory Method Pattern) |
 | [`GYM10A-vocabulary-learning-system/`](./GYM10A-vocabulary-learning-system/) | **單字學習系統＆命令行程式控制反轉框架 (魔王題)** | 樣板方法 / 工廠方法 / 複合 / 指令 / 轉接器 (複合設計模式) |
+| [`GYM10-web-framework/`](./GYM10-web-framework/) | **Web Framework (魔王題)** | 策略 / 轉接器 / 責任鏈 / 門面 / 樣板方法 / 代理人 (複合設計模式) |
 
 ---
 
@@ -123,6 +124,11 @@
 - **子專案路徑**：`./GYM10A-vocabulary-learning-system/`
 - **主題簡介**：開發一個命令行的單字學習系統，支援查詢、新增、刪除與複習單字。將畫面顯示、場景導覽與生命週期等重複邏輯萃取成場景控制框架，以樣板方法模式固定流程、工廠方法模式建立場景、複合模式與指令模式組成選單，並以轉接器模式抽換查詢單字的技術，新增場景時不需修改既有的場景。
 - **詳細說明**：請參考 [GYM10A README](./GYM10A-vocabulary-learning-system/README.md)
+
+### 19. 魔王題——Web Framework
+- **子專案路徑**：`./GYM10-web-framework/`
+- **主題簡介**：從零打造一套 Web Framework，提供路由、參數綁定、序列化、異常處理與 IoC 容器，並以它實作會員系統。以策略模式管理物件的生命週期、轉接器模式隔離第三方技術、責任鏈模式處理例外與參數綁定、樣板方法模式統一 annotation 的解析流程、代理人模式處理不同生命週期的元件，並以門面模式簡化框架的使用方式，擴充功能時不需修改框架核心。
+- **詳細說明**：請參考 [GYM10 README](./GYM10-web-framework/README.md)
 
 ---
 

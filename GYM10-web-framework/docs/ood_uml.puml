@@ -1,0 +1,1130 @@
+@startuml
+package app {
+package service {
+class AuthService {
+  {static} -SECRET : String = "dojo10-secret-key"
+  {static} -EXPIRATION_MS : long = 24 * 60 * 60 * 1000L
+  +generateToken(user:User) : String
+  +authenticate(authorizationHeader:String) : User
+}
+class UserService {
+  +register(registerRequest:RegisterRequest) : RegisterResponse
+  +login(loginRequest:LoginRequest) : LoginResponse
+  +rename(currentUser:User, renameRequest:RenameRequest) : void
+  +query(queryRequest:QueryRequest) : QueryResponse
+}
+}
+
+package controller {
+class UserController {
+  +register(request:RegisterRequest) : RegisterResponse
+  +login(request:LoginRequest) : LoginResponse
+  +rename(authorization:String, userId:int, request:RenameRequest) : HTTPResponse
+  +query(authorization:String, key:String) : HTTPResponse
+}
+}
+
+class App {
+  {static} -port : int = 8080
+  +start() : void
+}
+package model {
+class User {
+  -id : int
+  -email : String
+  -name : String
+  -password : String
+  -token : String
+}
+}
+
+package exception {
+class RegistrationFormatException 
+class LoginFormatException 
+class NameFormatException 
+class InvalidCredentialsException 
+class DuplicateEmailException 
+class AuthenticationException 
+class ForbiddenException 
+}
+
+package exceptionhandle {
+class BadRequestHandler {
+  -statusCode : String = "400"
+  #handling(e:Exception) : HTTPResponse
+}
+class UnauthorizedHandler {
+  -statusCode : String = "401"
+  #handling(e:Exception) : HTTPResponse
+}
+class ForbiddenHandler {
+  -statusCode : String = "403"
+  #handling(e:Exception) : HTTPResponse
+}
+}
+
+package repository {
+interface UserRepository {
+  {abstract} +register(email:String, name:String, password:String) : User
+  {abstract} +findByEmailAndPassword(email:String, password:String) : User
+  {abstract} +findById(id:int) : User
+  {abstract} +findAll() : User
+  {abstract} +update(user:User) : void
+}
+class UserRepositoryImpl {
+  +register(email:String, name:String, password:String) : User
+  +findByEmailAndPassword(email:String, password:String) : User
+  +findById(id:int) : User
+  +findAll() : User
+  +update(user:User) : void
+}
+}
+
+package request {
+class LoginRequest {
+  -email : String
+  -password : String
+}
+class RegisterRequest {
+  -email : String
+  -name : String
+  -password : String
+}
+class RenameRequest {
+  -newName : String
+  -userId : int
+}
+class QueryRequest {
+  -keyword : String
+}
+}
+
+package response {
+class LoginResponse {
+  -id : int
+  -email : String
+  -name : String
+  -token : String
+}
+class RegisterResponse {
+  -id : int
+  -email : String
+  -name : String
+  -token : String
+}
+class QueryResponse {
+  -id : int
+  -email : String
+  -name : String
+}
+}
+
+}
+
+package "javax.sql" {
+interface DataSource {
+  {abstract} +getConnection() : Connection
+  {abstract} +getConnection(username:String, password:String) : Connection
+  {abstract} +getLogWriter() : PrintWriter
+  {abstract} +setLogWriter(writer:PrintWriter) : void
+  {abstract} +getLoginTimeout() : void
+  {abstract} +setLoginTimeout(second:int) : void
+}
+}
+
+package "java.lang.reflect" {
+interface InvocationHandler {
+  {abstract} +invoke(proxy:Object, method:Method, args:Object) : Object
+}
+}
+
+package "com.sun.net" {
+interface HttpHandler {
+  {abstract} +handle(request:HttpExchange) : void
+}
+abstract HttpServer {
+  +create(socket:InetSocketAddress) : HttpServer
+  +createContext(path:String, httpHandler:HttpHandler) : HttpContext
+  +start() : void
+}
+}
+
+package "java.net" {
+class InetSocketAddress {
+  -port : int
+}
+}
+
+package "com.fasterxml.jackson" {
+class XmlMapper {
+  +readValue(data:byte, clazz:Class) : T
+  +writeValueAsString(value:T) : byte
+}
+class ObjectMapper {
+  +readValue(data:byte, clazz:Class) : T
+  +writeValueAsString(value:T) : byte
+}
+}
+
+package framework {
+class WebApplicationFacade {
+  -webApplication : WebApplication
+  -router : Router
+  -exceptionResponseHandler : ExceptionResponseHandler
+  +start() : void
+  +scan(packageName:String) : void
+  -init(httpServerEngine:HTTPServerEngine) : void
+  -iocContainerInit() : void
+  -parserManagerInit() : void
+  -configurerManagerInit() : void
+  -exceptionResponseHandlerInit() : void
+  -serializersInit() : void
+  -deserializersInit() : void
+  -typeConvertersInit() : void
+  -argumentResolversInit() : void
+  -annotationUtilsInit() : void
+  -webApplicationInit(httpServerEngine:HTTPServerEngine) : void
+}
+package plugins {
+package proxy {
+class JDKDynamicProxyAdapter {
+  #create(clazz:Class, invocationHandler:InvocationHandler) : Object
+  +validateProxyable(clazz:Class) : void
+  {static} -requireProxyableInterfaces(clazz:Class) : Class
+}
+class JDKDynamicProxyAnnotationAdapter {
+  +create(merged:MergedAnnotation, mapping:AnnotationTypeMapping) : Object
+}
+class JDKDynamicProxyComponentAdapter {
+  +create(component:Component) : Object
+}
+class AnnotationResolvingHandler {
+  -merged : MergedAnnotation
+  -mapping : AnnotationTypeMapping
+  +invoke(proxy:Object, method:Method, args:Object) : Object
+}
+class ComponentResolvingHandler {
+  -component : Component
+  +invoke(proxy:Object, method:Method, args:Object) : Object
+}
+}
+
+package serialization {
+class ObjectMapperAdapter {
+  +serialize(value:T) : byte
+  +deserialize(datas:byte, clazz:Class) : T
+  +type() : String
+}
+class XmlMapperAdapter {
+  +serialize(value:T) : byte
+  +deserialize(datas:byte, clazz:Class) : T
+  +type() : String
+}
+}
+
+package server {
+package httpServer {
+class HttpServerAdapter {
+  -port : int
+  +start(router:Router, handler:ExceptionResponseHandler, context:RequestContext, manager:SerializationManager) : void
+  +stop() : void
+}
+class HttpHandlerAdapter {
+  #createHTTPRequest(serverRequest:T) : HTTPRequest
+  #writeResponse(response:HTTPResponse, serverResponse:E) : void
+  +handle(request:HttpExchange) : void
+}
+}
+
+}
+
+package db {
+package h2 {
+class H2DataSourceAdapter {
+  -url : String
+  -user : String
+  -password : String
+  +getConnection() : Connection
+  +getConnection(username:String, password:String) : Connection
+  +getLogWriter() : PrintWriter
+  +setLogWriter(writer:PrintWriter) : void
+  +getLoginTimeout() : int
+  +setLoginTimeout(second:int) : void
+}
+}
+
+class JdbcTemplate {
+  +execute(sql:String) : void
+  +queryOne(sql:String, rowMapper:RowMapper, parameters:Object) : T
+  +queryAll(sql:String, rowMapper:RowMapper, parameters:Object) : T
+  +update(sql:String, parameters:Object) : void
+}
+}
+
+}
+
+package core {
+package http {
+class HTTPMethod {
+  {static} +GET : HTTPMethod = HTTPMethod("GET")
+  {static} +POST : HTTPMethod = HTTPMethod("POST")
+  {static} +PUT : HTTPMethod = HTTPMethod("PUT")
+  {static} +PATCH : HTTPMethod = HTTPMethod("PATCH")
+  {static} +DELETE : HTTPMethod = HTTPMethod("DELETE")
+  {static} +HEAD : HTTPMethod = HTTPMethod("HEAD")
+  {static} +OPTIONS : HTTPMethod = HTTPMethod("OPTIONS")
+  {static} +TRACE : HTTPMethod = HTTPMethod("TRACE")
+  {static} +CONNECT : HTTPMethod = HTTPMethod("CONNECT")
+  -name : String
+  {static} +of(type:String) : HTTPMethod
+}
+class StatusCode {
+  {static} +OK : StatusCode = StatusCode(200)
+  {static} +CREATED : StatusCode = StatusCode(201)
+  {static} +NO_CONTENT : StatusCode = StatusCode(204)
+  {static} +BAD_REQUEST : StatusCode = StatusCode(400)
+  {static} +UNAUTHORIZED : StatusCode = StatusCode(401)
+  {static} +FORBIDDEN : StatusCode = StatusCode(403)
+  {static} +NOT_FOUND : StatusCode = StatusCode(404)
+  {static} +METHOD_NOT_ALLOWED : StatusCode = StatusCode(405)
+  {static} +INTERNAL_SERVER_ERROR : StatusCode = StatusCode(500)
+  {static} +of(code:String) : StatusCode
+}
+class HTTPURL {
+  -scheme : String
+  -host : String
+  -port : int
+  -path : String
+  -queryString : String
+  -queryParameters : Map(String, String)
+  -parseQueryString() : void
+}
+class RequestLine 
+class StatusLine 
+class HTTPVersion {
+  -majorVersion : int
+  -minorVersion : int
+  {static} +HTTP_1_1 : HTTPVersion
+}
+class HTTPRequest {
+  -pathVariables : Map(String, String)
+  +readBodyAsObject(type:Class) : T
+  +getContentType() : String
+  +getHeader(key:String) : String
+  +getHttpMethod() : HTTPMethod
+  +getPath() : String
+  +getPathVariable(name:String) : String
+  +getQueryParameter(key:String) : String
+}
+class Headers {
+  -headers : Map(String, String)
+  +get(key:String) : String
+  +set(key:String, val:String) : void
+}
+class HTTPResponse {
+  {static} +noContent() : HTTPResponse
+  {static} +ok() : HTTPResponse
+}
+class ResponseBody {
+  -data : String
+  -contentType : String
+  +write(value:T) : byte
+}
+class RequestBody {
+  -data : String
+  -contentType : String
+  +read(clazz:Class) : T
+}
+}
+
+package ioc {
+interface ComponentProxy {
+  {abstract} +create(component:Component) : Object
+  {abstract} +validateProxyable(clazz:Class) : void
+}
+class ProxyMode <<enum>>{
+  -NO : int
+  -INTERFACES : int
+}
+class IOCContainer {
+  +register(clazz:Class) : void
+  +register(clazz:Class, scope:ScopeStrategy) : void
+  +register(clazz:Class, scope:ScopeStrategy, proxyMode:ProxyMode) : void
+  +registerInstance(clazz:Class, instance:Object) : void
+  +getComponent(clazz:Class) : T
+  -findByType(clazz:Class) : Component
+}
+class Component {
+  -clazz : Class
+  -scope : ScopeStrategy
+  -proxyMode : ProxyMode
+  -instance : Object
+  -proxy : Object
+  +resolve() : Object
+  +resolveTarget() : Object
+  +createInstance() : Object
+  -proxy() : void
+}
+interface ScopeStrategy {
+  {abstract} +resolve(component:Component) : Object
+  {static} +of(type:Class) : ScopeStrategy
+}
+class SingletonScope {
+  +resolve(component:Component) : Object
+}
+}
+
+package serialization {
+class SerializationType <<enum>>{
+  -SERIALIZER : int
+  -DESERIALIZER : int
+}
+class SerializationManager {
+  +read(clazz:Class, contentType:String, datas:byte) : T
+  +write(value:T, contentType:String) : byte
+}
+class SerializerRegistry {
+  +register(mediaType:String, serializer:Serializer) : void
+  +get(mediaType:String) : Serializer
+}
+class DeserializerRegistry {
+  +register(mediaType:String, deserializer:Deserializer) : void
+  +get(mediaType:String) : Deserializer
+}
+interface Deserializer {
+  {abstract} +deserialize(datas:byte, clazz:Class) : T
+  {abstract} +type() : String
+}
+interface Serializer {
+  {abstract} +serialize(value:T) : byte
+  {abstract} +type() : String
+}
+}
+
+package router {
+class RouterKey {
+  -httpMethod : HTTPMethod
+  -path : String
+}
+class Router {
+  -argumentResolver : ArgumentResolver
+  -serializationManager : SerializationManager
+  +register(httpMethod:HTTPMethod, path:String, controllerClass:Class, method:Method, produces:String) : void
+  +dispatch(request:HTTPRequest) : HTTPResponse
+  -createHTTPResponse(result:Object, responseContentType:String) : HTTPResponse
+  -serialize(value:Object, responseContentType:String) : void
+  -findRoute(method:HTTPMethod, requestPath:String) : MatchedRoute
+}
+class HandlerMethod {
+  -controllerClass : Class
+  -method : Method
+  -responseContentType : String
+  +invoke(instance:Object, request:HTTPRequest) : Object
+  -resolveArguments(request:HTTPRequest) : Object
+}
+class MatchedRoute {
+  -pathVariables : Map(String, String)
+}
+abstract ArgumentResolver {
+  -targetAnnotationClass : Class
+  +handle(parameter:Parameter, request:HTTPRequest) : Object
+  #match(parameter:Parameter, request:HTTPRequest) : boolean
+  {abstract} #handling(parameter:Parameter, request:HTTPRequest) : Object
+  {static} #firstNonEmpty(value:String, fallback:String) : String
+  #convert(value:String, type:Class, name:String) : Object
+}
+abstract TypeConverter {
+  -targetTypeClasses : Class [*]
+  +handle(value:String, type:Class) : Object
+  #match(value:String, type:Class) : boolean
+  {abstract} #handling(value:String, type:Class) : Object
+}
+}
+
+class RequestContext {
+  -attributes : Map(String, Object)
+  +getAttribute(key:String) : Object
+  +getAttribute(key:String, type:Class) : T
+  +setAttribute(key:String, object:Object) : void
+  +clear() : void
+}
+class WebApplication {
+  +start() : void
+  +scan() : void
+}
+interface ApplicationScanner {
+  {abstract} +scan() : void
+}
+package exception {
+class HandlerExecutionException 
+class RouteNotFoundException 
+class MethodNotAllowedException 
+}
+
+package server {
+abstract EngineRequestHandler {
+  -router : Router
+  -serializationManager : SerializationManager
+  +handle(serverRequest:T, serverResponse:E) : void
+  {abstract} #createHTTPRequest(serverRequest:T) : HTTPRequest
+  {abstract} #writeResponse(response:HTTPResponse, serverResponse:E) : void
+}
+interface HTTPServerEngine {
+  {abstract} +start(router:Router, handler:ExceptionResponseHandler, context:RequestContext, manager:SerializationManager) : void
+  {abstract} +stop() : void
+}
+}
+
+package annotation {
+package compose {
+class RestController <<annotation>>
+class GetMapping <<annotation>>{
+  -path : String
+  -produces : String
+}
+class Serializer <<annotation>>{
+  -type : SerializationType = SERIALIZER
+  -mediaType : String
+}
+class PostMapping <<annotation>>{
+  -path : String
+  -produces : String
+}
+class Deserializer <<annotation>>{
+  -type : SerializationType = DESERIALIZER
+  -mediaType : String
+}
+class PutMapping <<annotation>>{
+  -path : String
+  -produces : String
+}
+class Service <<annotation>>
+class Repository <<annotation>>
+class PatchMapping <<annotation>>{
+  -path : String
+  -produces : String
+}
+class DeleteMapping <<annotation>>{
+  -path : String
+  -produces : String
+}
+}
+
+package meta {
+class ResponseBody <<annotation>>
+class Controller <<annotation>>
+class RequestBody <<annotation>>
+class ArgumentResolver <<annotation>>
+class RequestHeader <<annotation>>{
+  -value : String
+}
+class Component <<annotation>>
+class Scope <<annotation>>{
+  -value : Class = SingletonScope
+  -proxyMode : ProxyMode = NO
+}
+class RequestParam <<annotation>>{
+  -value : String
+  -required : boolean
+}
+class TypeConverter <<annotation>>
+class PathVariable <<annotation>>{
+  -value : String
+}
+class Serialization <<annotation>>{
+  -type : SerializationType
+  -mediaType : String
+}
+class RequestMapping <<annotation>>{
+  -path : String
+  -method : String = "GET"
+  -produces : String
+}
+class ExceptionHandler <<annotation>>
+}
+
+class AliasFor <<annotation>>{
+  -annotation : Class
+  -attribute : String
+}
+}
+
+abstract ExceptionResponseHandler {
+  -targets : Class [*]
+  -statusCode : String
+  -contentType : String = "text/plain"
+  -contentEncoding : String = "UTF-8"
+  +add(exceptionClass:Class) : void
+  +handle(e:Exception) : HTTPResponse
+  +match(e:Exception) : boolean
+  {abstract} #handling(e:Exception) : HTTPResponse
+  #buildResponse() : HTTPResponse
+}
+}
+
+package resolver {
+class RequestBodyResolver {
+  -targetAnnotationClass : Class = RequestBody.class
+  #handling(parameter:Parameter, request:HTTPRequest) : Object
+}
+class RequestParamResolver {
+  -targetAnnotationClass : Class = RequestParam.class
+  #handling(parameter:Parameter, request:HTTPRequest) : Object
+}
+class RequestHeaderResolver {
+  -targetAnnotationClass : Class = RequestHeader.class
+  #handling(parameter:Parameter, request:HTTPRequest) : Object
+}
+class PathVariableResolver {
+  -targetAnnotationClass : Class = PathVariable.class
+  #handling(parameter:Parameter, request:HTTPRequest) : Object
+}
+}
+
+package scope {
+class PrototypeScope {
+  +resolve(component:Component) : Object
+}
+class HttpRequestScope {
+  +resolve(component:Component) : Object
+}
+}
+
+package converter {
+class StringConverter {
+  -targetTypeClasses : Class [*] = [String]
+  #handling(value:String, type:Class) : Object
+}
+class LongConverter {
+  -targetTypeClasses : Class [*] = [long | Long]
+  #handling(value:String, type:Class) : Object
+}
+class BooleanConverter {
+  -targetTypeClasses : Class [*] = [boolean | Boolean]
+  #handling(value:String, type:Class) : Object
+}
+class IntegerConverter {
+  -targetTypeClasses : Class [*] = [int | Integer]
+  #handling(value:String, type:Class) : Object
+}
+}
+
+package exceptionhandle {
+class NotFoundHandler {
+  -statusCode : String = "404"
+  #handling(e:Exception) : HTTPResponse
+}
+class MethodNotAllowedHandler {
+  -statusCode : String = "405"
+  #handling(e:Exception) : HTTPResponse
+}
+class InternalServerErrorHandler {
+  -statusCode : String = "500"
+  #handling(e:Exception) : HTTPResponse
+}
+}
+
+package scanner {
+package core {
+class ClassScanner {
+  {static} +DEFAULT_PACKAGE : String = "app"
+  {static} -CLASS_SUFFIX : String = ".class"
+  -packageName : String
+  +scan() : Class
+  -getResources() : Enumeration
+  -getFiles(resources:URL) : File
+  -loop(clazzs:Class, currentPackage:String, files:File) : void
+  -getClass(currentPackage:String, file:File) : Class
+}
+class DefaultApplicationScanner {
+  +scan() : void
+}
+class ParserManager {
+  +parse(clazzs:Class) : Map
+}
+class AbstractParser {
+  -utils : AnnotationUtils
+  -dataType : Class
+  -datas : Map
+  +parse(clazzs:Class) : T
+  #findAnnotation(element:AnnotatedElement, annotationClass:Class) : Annotation
+  #findClassLevelData(element:AnnotatedElement, annotationClass:Class) : T
+  #findMethodLevelData(element:AnnotatedElement, annotationClass:Class) : E
+}
+interface ClassLevelDataFactory {
+  {abstract} +parseByClass(clazz:Class) : void
+  {abstract} +createData(element:AnnotatedElement, annotation:Annotation) : T
+}
+interface MethodLevelDataFactory {
+  {abstract} +parseByMethod(method:Method, data:T) : void
+  {abstract} +createData(element:AnnotatedElement, annotation:Annotation) : E
+}
+class ConfigurerManager {
+  +configure(dataMap:Map) : void
+}
+abstract AbstractConfigurer {
+  -dataType : Class
+  +configure(dataMap:Map) : void
+  {abstract} #configureItem(data:T) : void
+}
+}
+
+package parsers {
+class RouterParser 
+class RouterMethodDataFactory {
+  +parseByMethod(method:Method, data:T) : void
+  +createData(element:AnnotatedElement, annotation:Annotation) : E
+}
+class RouterDataFactory {
+  +parseByClass(clazz:Class) : void
+  +createData(element:AnnotatedElement, annotation:Annotation) : T
+}
+class ComponentParser 
+class ComponentDataFactory {
+  +parseByClass(clazz:Class) : void
+  +createData(element:AnnotatedElement, annotation:Annotation) : T
+}
+class ExceptionHandlerParser 
+class ExceptionHandlerDataFactory {
+  +parseByClass(clazz:Class) : void
+  +createData(element:AnnotatedElement, annotation:Annotation) : T
+}
+class SerializationParser 
+class SerializationDataFactory {
+  +parseByClass(clazz:Class) : void
+  +createData(element:AnnotatedElement, annotation:Annotation) : T
+}
+class ArgumentResolverParser 
+class ArgumentResolverDataFactory {
+  +parseByClass(clazz:Class) : void
+  +createData(element:AnnotatedElement, annotation:Annotation) : T
+}
+class TypeConverterParser 
+class TypeConverterDataFactory {
+  +parseByClass(clazz:Class) : void
+  +createData(element:AnnotatedElement, annotation:Annotation) : T
+}
+}
+
+package metadata {
+class RouterData {
+  -clazz : Class
+  -classPath : String
+  -classProduces : String
+  -responseBody : boolean = false
+  -methodDatas : RouterMethodData [*]
+}
+class RouterMethodData {
+  -method : Method
+  -methodPath : String
+  -httpMethod : HTTPMethod
+  -responseBody : T
+  -produces : String
+}
+class ComponentData {
+  -clazz : Class
+  -scope : ScopeStrategy
+}
+class ArgumentResolverData {
+  -clazz : Class
+}
+class TypeConverterData 
+class ExceptionHandlerData {
+  -clazz : Class
+}
+class SerializationData {
+  -clazz : Class
+  -type : String
+  -mediaType : String
+}
+}
+
+package util {
+interface AnnotationProxy {
+  {abstract} +create(merged:MergedAnnotation, mapping:AnnotationTypeMapping) : Object
+  {abstract} +validateProxyable(clazz:Class) : void
+}
+class AnnotationTypeMappings {
+  -mappings : AnnotationTypeMapping [*]
+  -aliases : Map
+  {static} +isJdkAnnotation(annotationType:Class) : boolean
+  +get(annotationType:Class) : AnnotationTypeMapping
+  -AnnotationTypeMappings(rootType:Class) : void
+  {static} -buildMappings() : AnnotationTypeMapping
+  -resolveAliases() : Map
+  -resolveAlias(mapping:AnnotationTypeMapping, attribute:Method) : Method
+}
+class MergedAnnotation {
+  -rootAnnotation : Annotation
+  +synthesize() : Annotation
+  -getValue(attribute:Method) : Object
+  -overridingMappings() : void
+}
+class MergedAnnotations {
+  -element : AnnotatedElement
+  +get(annotationType:Class) : MergedAnnotation
+}
+class AnnotationTypeMapping {
+  -annotationType : Class
+  -annotation : Annotation
+  -attributes : Method [*]
+  +isMetaOf(other:AnnotationTypeMapping) : boolean
+}
+class AnnotationUtils {
+  +findAnnotation(element:AnnotatedElement, target:Class) : Annotation
+}
+class AnnotationTypeMappingsCache {
+  -cache : Map
+  +get(annotationType:Class) : void
+}
+}
+
+package configurers {
+class SerializationConfigurer {
+  -serializerRegistry : SerializerRegistry
+  -deserializerRegistry : DeserializerRegistry
+  #configureItem(data:T) : void
+  -register(registry:SerializerRegistry, data:SerializationData) : void
+  -register(registry:DeserializerRegistry, data:SerializationData, instance:Object) : void
+}
+class TypeConverterConfigurer {
+  #configureItem(data:T) : void
+}
+class RouterConfigurer {
+  #configureItem(data:T) : void
+  -register(httpMethod:HTTPMethod, path:String, controllerClass:Class, method:Method, produces:String) : void
+  {static} -resolveProduces(data:RouterData, methodData:RouterMethodData) : String
+}
+class ArgumentResolverConfigurer {
+  -defaultResolver : ArgumentResolver
+  #configureItem(data:T) : void
+}
+class ExceptionHandlerConfigurer {
+  -defaultHandler : ExceptionResponseHandler
+  #configureItem(data:T) : void
+}
+class ComponentConfigurer {
+  #configureItem(data:T) : void
+}
+}
+
+}
+
+}
+
+HttpServer "1" --> "1" InetSocketAddress
+HttpServer ..> HttpHandler
+HTTPRequest --> "1" RequestLine
+HTTPRequest "1" --> "1" Headers
+RequestLine --> "1" HTTPMethod
+RequestLine --> "1" HTTPURL
+RequestLine "1" --> "1" HTTPVersion
+HTTPResponse --> "1" Headers
+HTTPResponse --> ResponseBody
+HTTPResponse "1" --> "1" StatusLine
+StatusLine --> "1" HTTPVersion
+StatusLine "1" --> "1" StatusCode
+Router "1" --> "~*" RouterKey
+UserController ..> RegisterRequest
+UserController ..> LoginRequest
+UserController ..> RenameRequest
+UserController ..> QueryRequest
+UserController ..> RegisterResponse
+UserController ..> LoginResponse
+UserService ..> LoginResponse
+UserService ..> RegisterResponse
+UserController "1" --> "1" UserService
+UserController --> "1" AuthService
+UserService "1" --> "1" UserRepository
+UserService ..> QueryResponse
+WebApplication "1" --> "1" HTTPServerEngine
+HTTPServerEngine ..> EngineRequestHandler
+EngineRequestHandler "1" --> "1" ExceptionResponseHandler
+ObjectMapperAdapter ..|> Serializer
+ObjectMapperAdapter ..|> Deserializer
+XmlMapperAdapter ..|> Deserializer
+XmlMapperAdapter ..|> Serializer
+ObjectMapperAdapter "1" --> "1" ObjectMapper
+XmlMapperAdapter "1" --> "1" XmlMapper
+HttpServerAdapter ..|> HTTPServerEngine
+EngineRequestHandler <|-- HttpHandlerAdapter
+HttpServerAdapter --> HttpServer
+HttpHandlerAdapter ..|> HttpHandler
+SerializerRegistry "1" --> "0..*" Serializer : serializers >
+DeserializerRegistry "1" --> "0..*" Deserializer : deserializers >
+ExceptionResponseHandler "1" --> "0..1" ExceptionResponseHandler : next >
+HandlerMethod ..> HTTPRequest
+Component "1" --> "1" ScopeStrategy
+PrototypeScope ..|> ScopeStrategy
+Router "1" --> "~*" HandlerMethod : routes >
+ExceptionResponseHandler <|-- NotFoundHandler
+ExceptionResponseHandler <|-- MethodNotAllowedHandler
+ExceptionResponseHandler <|-- InternalServerErrorHandler
+ExceptionResponseHandler <|-- BadRequestHandler
+ExceptionResponseHandler <|-- UnauthorizedHandler
+ExceptionResponseHandler <|-- ForbiddenHandler
+WebApplication "1" --> "1" RequestContext
+HttpRequestScope ..|> ScopeStrategy
+WebApplicationFacade "1" --> "1" Router
+BadRequestHandler --> RegistrationFormatException
+BadRequestHandler --> LoginFormatException
+BadRequestHandler --> NameFormatException
+BadRequestHandler --> InvalidCredentialsException
+UnauthorizedHandler --> AuthenticationException
+ForbiddenHandler --> ForbiddenException
+WebApplicationFacade "1" --> "1" WebApplication
+BadRequestHandler --> DuplicateEmailException
+WebApplicationFacade --> "1" Serializer
+WebApplicationFacade "1" --> "1" Deserializer
+WebApplicationFacade --> "1" ExceptionResponseHandler
+WebApplicationFacade --> "1" IOCContainer
+IOCContainer "1" -- "0..*" Component : registeredComponents >
+Router "1" --> "1" IOCContainer
+UserService "1" --> "1" AuthService
+App "1" --> "1" WebApplicationFacade
+MatchedRoute "1" --> "1" HandlerMethod
+RouterData "1" --> "~*" RouterMethodData
+HTTPRequest --> "1" RequestBody
+RequestBody "1" --> "1" SerializationManager
+ResponseBody "1" --> SerializationManager
+SerializationManager --> "1" SerializerRegistry
+SerializationManager "1" --> "1" DeserializerRegistry
+NotFoundHandler "1" --> "1" RouteNotFoundException
+MethodNotAllowedHandler "1" --> "1" MethodNotAllowedException
+InternalServerErrorHandler "1" --> "1" HandlerExecutionException
+RestController ..> Controller
+RestController ..> ResponseBody
+GetMapping ..> RequestMapping
+PostMapping ..> RequestMapping
+PutMapping ..> RequestMapping
+PatchMapping ..> RequestMapping
+DeleteMapping ..> RequestMapping
+DefaultApplicationScanner --> ClassScanner
+WebApplication "1" --> "1" ApplicationScanner
+DefaultApplicationScanner ..|> ApplicationScanner
+DefaultApplicationScanner "1" --> "1" IOCContainer
+DefaultApplicationScanner "1" --> "1" ParserManager
+ParserManager "1" --> "~*" AbstractParser
+AbstractParser --> "0..1" ClassLevelDataFactory
+AbstractParser "1" --> "0..1" MethodLevelDataFactory
+RouterParser --> "1" RouterDataFactory
+RouterParser "1" --> "1" RouterMethodDataFactory
+RouterDataFactory ..|> ClassLevelDataFactory
+RouterMethodDataFactory ..|> MethodLevelDataFactory
+AbstractParser <|-- RouterParser
+ComponentParser --> "1" ComponentDataFactory
+ComponentDataFactory ..|> ClassLevelDataFactory
+AbstractParser <|-- ComponentParser
+ExceptionHandlerParser "1" --> "1" ExceptionHandlerDataFactory
+ExceptionHandlerDataFactory ..|> ClassLevelDataFactory
+AbstractParser <|-- ExceptionHandlerParser
+SerializationParser "1" --> "1" SerializationDataFactory
+SerializationDataFactory ..|> ClassLevelDataFactory
+ConfigurerManager "1" --> "~*" AbstractConfigurer
+AbstractConfigurer <|-- RouterConfigurer
+DefaultApplicationScanner "1" --> "1" ConfigurerManager
+AbstractConfigurer <|-- ComponentConfigurer
+AbstractConfigurer <|-- ExceptionHandlerConfigurer
+AbstractConfigurer <|-- SerializationConfigurer
+ParserManager "1" --> "1" AnnotationUtils
+HttpServerAdapter "1" --> "1" HttpHandlerAdapter
+UserRepositoryImpl ..|> UserRepository
+UserRepositoryImpl ..> User
+Component "1" --> "1" ProxyMode
+Controller ..> Component
+Service ..> Component
+ExceptionHandler ..> Component
+Repository ..> Component
+Serialization ..> Component
+AbstractParser <|-- SerializationParser
+AnnotationUtils ..> MergedAnnotations
+AnnotationTypeMapping "1" --> "0..1" AnnotationTypeMapping : parent >
+MergedAnnotation "1" --> "1" AnnotationTypeMappings
+MergedAnnotation "1" --> "1" AnnotationTypeMapping
+MergedAnnotations ..> MergedAnnotation
+ComponentResolvingHandler ..|> InvocationHandler
+ArgumentResolver "1" --> "0..1" ArgumentResolver
+TypeConverter "1" --> "0..1" TypeConverter
+HandlerMethod "1" -- "1" ArgumentResolver
+ArgumentResolver <|-- RequestBodyResolver
+ArgumentResolver <|-- PathVariableResolver
+ArgumentResolver <|-- RequestParamResolver
+ArgumentResolver <|-- RequestHeaderResolver
+TypeConverter <|-- StringConverter
+TypeConverter <|-- IntegerConverter
+TypeConverter <|-- LongConverter
+TypeConverter <|-- BooleanConverter
+Serializer ..> Serialization
+Deserializer ..> Serialization
+ArgumentResolver ..> Component
+TypeConverter ..> Component
+AbstractParser <|-- ArgumentResolverParser
+ArgumentResolverDataFactory ..|> ClassLevelDataFactory
+ArgumentResolverParser "1" --> "1" ArgumentResolverDataFactory
+AbstractParser <|-- TypeConverterParser
+TypeConverterDataFactory ..|> ClassLevelDataFactory
+TypeConverterParser "1" --> "1" TypeConverterDataFactory
+ArgumentResolver "1" --> "1" TypeConverter
+AbstractConfigurer <|-- ArgumentResolverConfigurer
+AbstractConfigurer <|-- TypeConverterConfigurer
+AnnotationUtils "1" --> "1" AnnotationTypeMappingsCache
+MergedAnnotations "1" --> "1" AnnotationTypeMappingsCache
+H2DataSourceAdapter ..|> DataSource
+UserRepositoryImpl ..> JdbcTemplate
+WebApplication "1" --> "1" Router
+WebApplication "1" --> "1" ExceptionResponseHandler
+JDKDynamicProxyAdapter <|-- JDKDynamicProxyComponentAdapter
+JDKDynamicProxyAdapter <|-- JDKDynamicProxyAnnotationAdapter
+JDKDynamicProxyComponentAdapter "1" --> "1" ComponentResolvingHandler
+JDKDynamicProxyAnnotationAdapter "1" --> "1" AnnotationResolvingHandler
+JDKDynamicProxyComponentAdapter ..|> ComponentProxy
+MergedAnnotation "1" --> "1" AnnotationProxy
+AnnotationUtils "1" --> "1" AnnotationProxy
+JDKDynamicProxyAnnotationAdapter ..|> AnnotationProxy
+AnnotationResolvingHandler ..|> InvocationHandler
+SingletonScope ..|> ScopeStrategy
+Component --> ComponentProxy
+IOCContainer --> ComponentProxy
+
+note right of App : WebApplicationFacade webApplication = new WebApplicationFacade(\n    new HttpServerAdapter(port)\n);\nwebApplication.scan("app");\nwebApplication.start();
+note right of UserController : return userService.register(request);
+note right of UserController : return userService.login(request);
+note right of UserController : currentUser = authService.authenticate(authorization);\nrequest.setUserId(userId);\nuserService.rename(currentUser, request);\nreturn HTTPResponse.noContent();
+note right of UserController : authService.authenticate(authorization);\nqueryRequest = new QueryRequest(keyword);\nList<QueryResponse> users = userService.query(queryRequest);\nreturn HTTPResponse.ok(users);
+note right of AuthService : return JWT.token
+note right of AuthService : 1. JWT.verify(token);\n2. user = userRepository.findById(userId);\nif (user == null) {\n    throw new AuthenticationException();\n}\nreturn user;
+note right of UserService : if (userRepository.findByEmail(registerRequest.getEmail()) != null) {\n    throw new DuplicateEmailException();\n}\nuser = userRepository.register(\n        registerRequest.getEmail(),\n        registerRequest.getName(),\n        registerRequest.getPassword());\nString token = authService.generateToken(user);\nreturn new RegisterResponse(user.getId(), user.getEmail(), user.getName(), token);
+note right of UserService : user = userRepository.findByEmailAndPassword(loginRequest.getEmail(), loginRequest.getPassword());\nif (user == null) {\n    throw new InvalidCredentialsException();\n}\ntoken = authService.generateToken(user);\nreturn new LoginResponse(user.getId(), user.getEmail(), user.getName(), token);
+note right of UserService : if (currentUser.getId() != renameRequest.getUserId()) {\n    throw new ForbiddenException();\n}\ncurrentUser.setName(renameRequest.getNewName());\nuserRepository.update(currentUser);
+note right of UserService : users = [];\nif (queryRequest.getKeyword() == null) {\n    users = userRepository.findAll();\n} else {\n    users = userRepository.findByNameContaining(queryRequest.getKeyword());\n}\nresult = [];\nfor (User user : users) {\n    result.add(new QueryResponse(user.getId(), user.getEmail(), user.getName()));\n}\nreturn result;
+note right of WebApplication : httpServerEngine.start(\n    router, \n    handler, \n    context, \n    manager\n);
+note right of HTTPRequest : return requestBody.read(type);
+note right of HTTPRequest : return headers.get(key);
+note right of HTTPRequest : return requestLine.getHttpMethod();
+note right of HTTPRequest : return requestLine.getHttpUrl().getPath();
+note right of HTTPRequest : return pathVariables.get(name);
+note right of HTTPRequest : return requestLine.getHttpUrl().getQueryParameter(key);
+note right of RequestBody : byte[] datas = data.getBytes(StandardCharsets.UTF_8);\nreturn serializationManager.read(clazz, contentType, datas);
+note right of ResponseBody : this.data = serializationManager.write(value, contentType);\nreturn this.data;
+note right of EngineRequestHandler : HTTPResponse response\ntry {\n    HTTPRequest request = createHTTPRequest(serverRequest)\n    response = router.dispatch(request)\n}catch (Exception e) {\n    response = exceptionResponseHandler.handle(e);\n}finally{\n    if (response != null) {\n        writeResponse(response, serverResponse)\n    }\n    RequestContext requestContext = iocContainer.getComponent(RequestContext.class);\n    requestContext.clear();\n}
+note right of Router : requestPath = request.getPath();\nmethod = request.getHttpMethod();\nMatchedRoute matched = findRoute(method, requestPath);\nif(matched != null){\n    request.setPathVariables(matched.pathVariables);\n    HandlerMethod  handlerMethod  = matched.getHandlerMethod();\n    Object instance = iocContainer.getComponent(handlerMethod.controllerClass)\n    Object result = handlerMethod.invoke(instance, request).\n    return createHTTPResponse(result, handlerMethod.getResponseContentType());\n}\nif(pathExists(requestPath)){\n    throw new MethodNotAllowedException()\n}\nthrow new RouteNotFoundException()
+note right of IOCContainer : register(clazz, scope, ProxyMode.NO);
+note right of IOCContainer : Component exist = registeredComponents.get(clazz);\nif (exist == null) {\n    exist = findByType(clazz);\n}\nif (exist == null) {\n    throw new IllegalStateException("尚未註冊至 IoC 容器");\n}\nreturn (T) exist.resolve();
+note right of Component : return proxyMode == ProxyMode.NO ? resolveTarget() : proxy();
+note right of ObjectMapperAdapter : ObjectMapper.readValue(datas, clazz)
+note right of ObjectMapperAdapter : ObjectMapper.writeValueAsString(value)
+note right of ObjectMapperAdapter : "application/json"
+note right of XmlMapperAdapter : XmlMapper.readValue(datas, clazz)
+note right of XmlMapperAdapter : XmlMapper.writeValueAsString(value)
+note right of XmlMapperAdapter : "application/xml"
+note right of HttpServerAdapter :  httpServer = HttpServer.create(\n    new InetSocketAddress(port),\n    0\n);\nhttpServer.createContext("/", requestHandler);     \nhttpServer.start();
+note right of HttpServerAdapter :  httpServer.stop(0);
+note right of SerializerRegistry : serializers.put(mediaType, serializer)
+note right of SerializerRegistry : return serializers.get(mediaType)
+note right of DeserializerRegistry : serializers.put(mediaType, serializer)
+note right of DeserializerRegistry : return serializers.get(mediaType)
+note right of ExceptionResponseHandler : return e.class in target.class 
+note right of ExceptionResponseHandler : if(match(e)){\n    return handing(e)\n}\nelse if(next != null){\n    return next.handle(e)\n}\nreturn HTTPResponse.internalServerError("Unhandled Exception: " + e.getMessage());
+note right of Component : Constructor constructor = clazz.getDeclaredConstructors()[0];\nClass[] parameterTypes = constructor.getParameterTypes();\nObject[] arguments = new Object[parameterTypes.length];\nfor(parameterTypes in parameterTypes){\n    arguments[i] = container.getComponent(parameterTypes[i])\n}\nreturn constructor.newInstance(arguments);
+note right of SingletonScope : if(Component.instance == null){\n    instance = Component.createInstance();\n    Component.instance = instance\n    return instance\n}\nreturn Component.instance
+note right of PrototypeScope : return Component.createInstance();
+note right of HttpRequestScope : String key = component.clazz.toString\nObject instance = RequestContext.getAttribute(key);\nif(instance == null){\n   instance = Component.createInstance();\n   RequestContext.setAttribute(key, instance);\n}\nreturn instance
+note right of WebApplicationFacade : iocContainerInit();\nexceptionResponseHandlerInit();\nserializersInit();\ndeserializersInit();\nproxyInit();\nwebApplicationInit(httpServerEngine);
+note right of WebApplicationFacade : webApplication.start()
+note right of ExceptionResponseHandler : targets.add(e);
+note right of IOCContainer : register(clazz, new SingletonScope(), ProxyMode.NO);
+note right of HandlerMethod : try{\n    method.invoke(instance, resolveArguments(request))\n}catch{\n    throw new HandlerExecutionException();\n}
+note right of RequestContext : 執行序安全
+note right of ClassScanner : String path = packageName.replace('.', '/');\nreturn classLoader.getResources(path);
+note right of ClassScanner : Class[] clazzs;\nEnumeration resources = getResources();\nwhile (resources.hasMoreElements()) {\n    File[] files = getFiles();\n    loop(clazzs, packageName, getFiles(resources.nextElement()));\n}\nreturn clazzs
+note right of ClassScanner : if (!"file".equals(resource.getProtocol())) {\n    return new File[0];\n}\nFile[] files = new File(resource.toURI()).listFiles();\nreturn files == null ? new File[0] : files;
+note right of ClassScanner : String className = currentPackage + "." \n    + file.getName().replace(".class", "");\nreturn Class.forName(className);
+note right of ClassScanner : for(file in files){\n    if(file.isDirectory){\n        File[] childFiles = directory.listFiles();\n        loop(clazzs, currentPackage + "." + file.getName(), childFiles);\n    }esle if(file.getName().endsWith(CLASS_SUFFIX)){\n        clazzs.add(getClass(currentPackage, file));\n    }\n}
+note right of SerializationManager : Deserializer deserializer = DeserializerRegistry.get(mediaType)\nif(deserializer == null){\n    throw new UnsupportedMediaTypeException("Unsupported content-type: " + contentType);\n}\nreturn deserializer.deserialize(clazz, datas)
+note right of SerializationManager : Serializer serializer = SerializerRegistry.get(mediaType)\nif(serializer == null){\n    throw new UnsupportedMediaTypeException("Unsupported content-type: " + mediaType);\n}\nreturn serializer.serialize(value);
+note right of AnnotationUtils : MergedAnnotation<A> merged = \n    new MergedAnnotations(element).get(target);\nreturn merged == null ? null : merged.synthesize();
+note right of RouterDataFactory : RouterData data;\ndata = findClassLevelData(clazz, Controller.class)\nif(data != null){\n    data.put(clazz, data);\n}
+note right of RouterMethodDataFactory : RouterMethodData methodData;\nmethodData = findMethodLevelData(clazz, RequestMapping.class)\nif(methodData != null){\n    methodData.setResponseBody(\n        data.isResponseBody() ? method.getReturnType() : null\n    );\n    data.add(methodData);\n}
+note right of DefaultApplicationScanner : Class[] clazzs = classScanner.scan();\nparserManager.parse()\nconfigurerManager.configure()
+note right of RouterConfigurer : for(methodData in data.methodDatas){\n    String fullPath = joinPaths(data.classPath + methodData.methodPath);\n    register(methodData.getHttpMethod(), fullPath, \n        routerData.getClazz(), methodData.getMethod(), resolveProduces(data, methodData)\n    );\n}
+note right of RouterConfigurer : router.register(httpMethod, path, controllerClass, method, produces);
+note right of IOCContainer : Component component = new Component(clazz, new SingletonScope(), this);\ncomponent.instance = instance\nregisteredComponents.put(clazz, component)
+note right of WebApplicationFacade : iocContainer.register(RequestContext.class);\niocContainer.register(SerializerRegistry.class);\niocContainer.register(DeserializerRegistry.class);\niocContainer.register(SerializationManager.class);\niocContainer.register(Router.class);\niocContainer.register(AnnotationTypeMappingsCache.class);\niocContainer.register(AnnotationUtils.class);\niocContainer.register(ClassScanner.class);\niocContainer.register(DefaultApplicationScanner.class);\n\nparserManagerInit();\nconfigurerManagerInit();\nexceptionResponseHandlerInit();\nserializersInit();\ndeserializersInit();\ntypeConvertersInit();\nargumentResolversInit();\nannotationUtilsInit();\n\nthis.router = iocContainer.getComponent(Router.class);\nthis.classScanner = iocContainer.getComponent(ClassScanner.class);
+note right of ComponentDataFactory : ComponentData data = findClassLevelData(clazz, Component.class);\nif (data != null) {\n    putData(clazz, data);\n}
+note right of ComponentConfigurer : iocContainer.register(data.clazz, data.scope, , data.proxyMode)
+note right of ExceptionHandlerDataFactory : ExceptionHandlerData data = findClassLevelData(clazz, ExceptionHandler.class);\nif (data != null) {\n    putData(clazz, data);\n}
+note right of ExceptionHandlerConfigurer : ExceptionResponseHandler newHandler \n    = iocContainer.getComponent(data.clazz)\ndefaultHandlerr.add(newHandler)
+note right of SerializationDataFactory : SerializationData data = findClassLevelData(clazz, Serialization.class);\nif (data != null && !data.getTypes().isEmpty()) {\n    putData(clazz, data);\n}
+note right of SerializationConfigurer : Object instance = iocContainer.getComponent(data.clazz);\nif(type == SERIALIZER){\n    register(serializerRegistry, data, instance);\n}else if(type == SERIALIZER)){\n    register(deserializerRegistry, data, instance);\n}
+note right of SerializationConfigurer : Serializer serializer = cast(data, instance, Serializer.class);\nregistry.register(mediaType(data, serializer.type()), serializer);
+note right of SerializationConfigurer : Deserializer deserializer = cast(data, instance, Deserializer.class);\nregistry.register(mediaType(data, deserializer.type()), deserializer);
+note right of AbstractParser : for(clazz in clazzs){\n     if (clazz.isAnnotation()) {\n         continue;\n     }\n    if(classLevelDataFactory != null){\n        classLevelDataFactory.parseByClass(clazz);\n    }\n    if(methodLevelDataFactory != null){\n        for (Method method : clazz.getDeclaredMethods()) {\n            classData = datas.get(clazz);\n            methodLevelDataFactory.parseByMethod(method, data);\n        }\n    }\n}
+note right of AbstractParser : return utils.findAnnotation(element, annotationClass);
+note right of RouterDataFactory : RequestMapping requestMapping = findAnnotation(clazz, RequestMapping.class);\nclassPath = requestMapping == null ? "" :requestMapping.path();\nclassProduces = requestMapping == null ? "" :requestMapping.produces();\nResponseBody responseBody = findAnnotation(clazz, ResponseBody.class);\nhasResponseBody = responseBody == null : false : ture\nreturn new RouterData(\n    element,\n    classPath,\n    classProduces,\n    hasResponseBody\n);
+note right of RouterMethodDataFactory : RequestMapping mapping = (RequestMapping) annotation;\nreturn new RouterMehtodData(\n    element,\n    mapping.path,\n    HTTPMethod.of(mapping.method),\n    mapping.produces()\n)
+note right of ComponentDataFactory : Scope scope = findAnnotation(element, Scope.class);\nif (scope == null) {\n    return new ComponentData(element, new SingletonScope(), ProxyMode.NO);\n}\nreturn new ComponentData(element, ScopeStrategy.of(scope.value()), scope.proxyMode());
+note right of ExceptionHandlerDataFactory : return ExceptionHandlerData(\n    element\n);
+note right of SerializationDataFactory : Serialization serialization = (Serialization) annotation;\nreturn SerializationData(\n    element,\n    serialization.type,\n    serialization.mediaType\n);
+note right of ParserManager : for(parser in parsers){\n    parser.parse();\n}
+note right of AbstractConfigurer : datas = allDatas.get(dataType);\nfor(data in datas){\n   configureItem(data)\n}
+note right of ConfigurerManager : for(configurer in configurers){\n    configurer.configure();\n}
+note right of WebApplicationFacade : classScanner.setPackageName(packageName);
+note right of HandlerMethod : Parameter[] parameters = method.getParameters();\nObject[] = arguments \nfor(i  in len(parameters)){\n    arguments[i] = argumentResolver.handle(parameters[i], request);\n}\nreturn arguments
+note right of ArgumentResolver : if (value == null) {\n    if (type.isPrimitive()) {\n        throw Exception("Missing value");\n    }\n    return null;\n}\ntry {\n    return typeConverter.handle(value, type);\n} catch (Exception e) {\n    throw Exception("Cannot convert");\n}\nthrow new Exception("Unsupported parameter type");
+note right of Router : if (result instanceof HTTPResponse response) {\n    if (response.getEntity() != null) {\n        return serialize(response.getEntity(), responseContentType);\n    }\n    return response;\n}
+note right of Router : ResponseBody writer = new ResponseBody(responseContentType, serializationManager);\nreturn HTTPResponse.ok(writer.write(value), writer.getContentType());
+note right of Component : return scope.resolve(this);
+note right of Component : if (proxy == null) {\n    proxy = componentProxy.create(this);\n}\nreturn proxy;
+note right of JDKDynamicProxyAdapter : return Proxy.newProxyInstance(clazz.getClassLoader(),\n    requireProxyableInterfaces(clazz), invocationHandler);
+note right of JDKDynamicProxyAdapter : requireProxyableInterfaces(clazz);
+note right of JDKDynamicProxyAdapter : Class[] interfaces = interfacesOf(clazz);\nif (interfaces.length == 0) {\n    throw new IllegalStateException();\n}
+note right of ComponentResolvingHandler : Object target = component.resolveTarget();\nreturn method.invoke(target, args);
+note right of IOCContainer : Component found = null;\nfor (Component candidate : registeredComponents.values()) {\n    if (!clazz.isAssignableFrom(candidate.getClazz())) {\n        continue;\n    }\n    if (found != null) {\n        throw new IllegalStateException("元件對應到多個註冊項");\n    }\n    found = candidate;\n}\nreturn found;
+note right of ScopeStrategy : return type.getDeclaredConstructor().newInstance();
+note right of HTTPRequest : return headers.getContentType();
+note right of AbstractParser : annotation = utils.findAnnotation(element, annotationClass);\nreturn annotation == null ? \n    null : classLevelDataFactory.createData(element, annotation);
+note right of AbstractParser : annotation = utils.findAnnotation(element, annotationClass);\nreturn annotation == null ? \n    null : methodLevelDataFactory.createData(element, annotation);
+note right of IOCContainer : ScopeStrategy resolvedScope = \n    scope == null ? new SingletonScope() : scope;\n ProxyMode resolvedProxyMode = \n    proxyMode == null ? ProxyMode.NO : proxyMode;\nregisteredComponents.put(\n    clazz, new Component(clazz, resolvedScope, resolvedProxyMode, this)\n);
+note right of MergedAnnotations : for (Annotation declared : element.getDeclaredAnnotations()) {\n    if (AnnotationTypeMappings.isJdkAnnotation(declared.annotationType())) {\n        continue;\n    }\n    AnnotationTypeMappings mappings = cache.get(declared.annotationType());\n    AnnotationTypeMapping mapping = mappings.get(annotationType);\n    if (mapping != null) {\n        return new MergedAnnotation<>(mappings, declared, mapping);\n    }\n}\nreturn null;
+note right of AnnotationTypeMappings : 樹狀結構
+note right of AnnotationTypeMappingsCache : Map(Class, AnnotationTypeMappings)
+note right of AnnotationTypeMappings : 確認是否為JDK的annotation
+note right of AnnotationTypeMappings : for (AnnotationTypeMapping mapping : mappings) {\n    if (mapping.getAnnotationType().equals(annotationType)) {\n        return mapping;\n    }\n}
+note right of AnnotationTypeMappings : this.mappings = buildMappings(rootType);\nthis.aliases = resolveAliases();
+note right of AnnotationTypeMappings : AnnotationTypeMapping[] mappings = []\nmappings.add(new AnnotationTypeMapping(null, rootType, null));\nfor (int i = 0; i < mappings.size(); i++) {\n    AnnotationTypeMapping current = mappings.get(i);\n    for (Annotation meta : current.annotationType.declaredAnnotations) {\n        Class metaType = meta.annotationType;\n        if (isJdkAnnotation(metaType) || contains(mappings, metaType)) {\n            continue;\n        }\n        mappings.add(new AnnotationTypeMapping(current, metaType, meta));\n    }\n}\nreturn List.copyOf(mappings);
+note right of AnnotationTypeMappings : Map<Method, Method> resolved = new HashMap<>();\nfor (AnnotationTypeMapping mapping : mappings) {\n    Map<Method, Method> claimed = new HashMap<>();\n    for (Method attribute : mapping.attributes) {\n        Method alias = resolveAlias(mapping, attribute);\n        if (alias == null) {\n            continue;\n        }\n        Method previous = claimed.put(alias, attribute);\n        if (previous != null) {\n            throw new IllegalStateException("兩個屬性指向同一個目標");\n        }\n        resolved.put(attribute, alias);\n    }\n}\nreturn Map.copyOf(resolved);
+note right of AnnotationTypeMappings : AliasFor aliasFor = attribute.getAnnotation(AliasFor.class);\nreturn aliasFor == null\n        ? conventionAlias(mapping, attribute)\n        : explicitAlias(mapping, attribute, aliasFor);
+note right of AnnotationTypeMapping : for (AnnotationTypeMapping current = parent; current != null; current = current.parent) {\n    if (current == other) {\n        return true;\n    }\n}\nreturn false;
+note right of MergedAnnotation : return proxy.create(this, mapping);
+note right of MergedAnnotation : for (AnnotationTypeMapping current : overridingMappings()) {\n    for (Method candidate : current.getAttributes()) {\n        if (!overrides(candidate, attribute)) {\n            continue;\n        }\n        Object value = read(candidate, instanceOf(current));\n        if (!isDefaultValue(candidate, value)) {\n            return value;\n        }\n    }\n}\nreturn read(attribute, instanceOf(mapping));
+note right of MergedAnnotation : AnnotationTypeMapping[] lineage = [];\nfor (AnnotationTypeMapping current = mapping.getParent(); current != null; current = current.getParent()) {\n    lineage.addFirst(current);\n}\nreturn lineage;
+note right of HTTPMethod : switch (type) {\n    case "GET" -> HTTPMethod.GET;\n    case "POST" -> HTTPMethod.POST;\n    case "PUT" -> HTTPMethod.PUT;\n    case "PATCH" -> HTTPMethod.PATCH;\n    case "DELETE" -> HTTPMethod.DELETE;\n    ...\n    ...\n    default -> new HTTPMethod(type);\n}
+note right of StatusCode : switch (type) {\n    case "200" -> StatusCode.200;\n    ccase "201" -> StatusCode.201;\n    case "204" -> StatusCode.204;\n    case "400" -> StatusCode.400;\n    ...\n    ...\n    default -> new StatusCode(code);\n}
+note right of ArgumentResolver : if(match(e)){\n    return handing(e)\n}\nelse if(next != null){\n    return next.handle(e)\n}
+note right of TypeConverter : if(match(e)){\n    return handing(e)\n}\nelse if(next != null){\n    return next.handle(e)\n}
+note right of ArgumentResolver : targetAnnotationClass != null \n&& parameter.getAnnotation(targetAnnotationClass) != null;
+note right of RequestBodyResolver :  return request.readBodyAsObject(type);
+note right of PathVariableResolver : String name = \n    firstNonEmpty(pathVariable.value(), \n    parameter.getName());\nreturn convert(\n    request.getPathVariable(name), type, name\n);
+note right of ArgumentResolver : return value == null || value.isBlank() ? fallback : value;
+note right of RequestHeaderResolver : String name = \n    firstNonEmpty(requestHeader.value(), parameter.getName());\nreturn convert(\n    request.getHeader(name), type, name\n);
+note right of RequestParamResolver : String name = firstNonEmpty(\n    requestParam.value(), parameter.getName()\n);\nString value = request.getQueryParameter(name);\nreturn convert(value, type, name);
+note right of TypeConverter : return type in targetTypeClasses
+note right of StringConverter : return value;
+note right of IntegerConverter :  return Integer.parseInt(value);
+note right of LongConverter : return Long.parseLong(value);
+note right of BooleanConverter : return Boolean.parseBoolean(value);
+note right of ArgumentResolverDataFactory : ArgumentResolverData data = findClassLevelData(clazz, ArgumentResolver.class);\nif (data != null) {\n    putData(clazz, data);\n}
+note right of ArgumentResolverDataFactory : return ArgumentResolverData(\n    element\n);
+note right of TypeConverterDataFactory : TypeConverterData data = findClassLevelData(clazz, TypeConverter.class);\nif (data != null && !data.getTypes().isEmpty()) {\n    putData(clazz, data);\n}
+note right of TypeConverterDataFactory : return TypeConverterData(\n    element\n);
+note right of ArgumentResolverConfigurer : ArgumentResolver newResolver = \n    (ArgumentResolver) iocContainer.getComponent(data.getClazz());\ndefaultResolver.add(newResolver);
+note right of TypeConverterConfigurer : TypeConverter newConverter = \n    (TypeConverter) iocContainer.getComponent(data.getClazz());\ndefaultConverter.add(newConverter);
+note right of RouterConfigurer : if (methodData.getProduces().isNotBlank()) {\n    return methodData.getProduces();\n}\nif (data.getClassProduces().isNotBlank()) {\n    return data.getClassProduces();\n}\nreturn DEFAULT_PRODUCES;
+note right of Router : RouterKey key = new RouterKey(httpMethod, path);\nHandlerMethod existing = routes.get(key);\nroutes.put(key, new HandlerMethod(controllerClass, method, argumentResolver, produces));
+note right of WebApplication : applicationScanner.scan();
+note right of AnnotationTypeMappingsCache : cache.computeIfAbsent(annotationType, AnnotationTypeMappings::new);
+note right of ExceptionResponseHandler : StatusCode code = StatusCode.of(statusCode);\nreturn HTTPResponse.of(code, message(e));
+note right of JDKDynamicProxyComponentAdapter : return create(\n    component.getClazz(), \n    new ComponentResolvingHandler(component)\n);
+note right of JDKDynamicProxyAnnotationAdapter : return create(type, new AnnotationResolvingHandler(merged, mapping));
+note right of AnnotationResolvingHandler : f (method.getDeclaringClass() == Object.class) {\n    return merged.invokeObjectMethod(proxy, method, args);\n}\nif ("annotationType".equals(method.getName()) && method.getParameterCount() == 0) {\n    return mapping.getAnnotationType();\n}\nreturn merged.getValue(method);
+@enduml
