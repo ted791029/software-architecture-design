@@ -26,6 +26,7 @@
 | [`GYM7-service-discovery/`](./GYM7-service-discovery/) | **服務探索/負載平衡機制** | 裝飾者模式 (Decorator Pattern) |
 | [`GYM8-fsm/`](./GYM8-fsm/) | **社群機器人引擎＆有限狀態機框架 (魔王題)** | 狀態 / 複合 / 門面 / 責任鏈 (複合設計模式) |
 | [`GYM9A-computation-model/`](./GYM9A-computation-model/) | **計算模型** | 單體模式 (Singleton Pattern) |
+| [`GYM9B-ascii-ui-theme/`](./GYM9B-ascii-ui-theme/) | **ASCII 介面主題** | 抽象工廠模式 (Abstract Factory Pattern) |
 
 ---
 
@@ -105,6 +106,11 @@
 - **子專案路徑**：`./GYM9A-computation-model/`
 - **主題簡介**：開發一個計算模型套件，將大小為 1000 的向量乘上 1000 × 1000 的矩陣來完成線性轉換，並且只需新增矩陣檔就能擴充新的模型。以單體模式確保只有一個矩陣管理者，並搭配延遲載入與雙重檢查鎖定，讓昂貴的矩陣即使在多執行緒下也只會載入一次。
 - **詳細說明**：請參考 [GYM9A README](./GYM9A-computation-model/README.md)
+
+### 16. 抽象工廠模式——ASCII 介面主題
+- **子專案路徑**：`./GYM9B-ascii-ui-theme/`
+- **主題簡介**：開發一個 ASCII 文字介面套件，支援按鈕、數字列表與文字三種控制項，以及基礎風與漂亮風兩種主題。以抽象工廠模式確保同一主題的控制項風格一致，並以策略模式抽換各控制項的呈現方式，只需一行程式碼就能切換主題，擴充新主題時也不需修改既有的控制項。
+- **詳細說明**：請參考 [GYM9B README](./GYM9B-ascii-ui-theme/README.md)
 
 ---
 
