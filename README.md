@@ -23,6 +23,7 @@
 | [`GYM6B-employee-database/`](./GYM6B-employee-database/) | **【延遲載入】員工資料表存取** | 代理人模式 (Proxy Pattern) |
 | [`GYM6C-logger/`](./GYM6C-logger/) | **日誌框架** | 複合模式 (Composite Pattern) |
 | [`GYM6-prescriber-system/`](./GYM6-prescriber-system/) | **處方診斷系統** | 門面模式 (Facade Pattern) |
+| [`GYM7-service-discovery/`](./GYM7-service-discovery/) | **服務探索/負載平衡機制** | 裝飾者模式 (Decorator Pattern) |
 
 ---
 
@@ -87,6 +88,11 @@
 - **子專案路徑**：`./GYM6-prescriber-system/`
 - **主題簡介**：為醫院開發處方診斷系統的核心模組。診斷器以隊列依序處理多位用戶的診斷要求，並以責任鏈模式比對新冠肺炎、有人想你了、睡眠呼吸中止症等診斷規則，讓維護者能從外部擴充新規則。再以門面模式提供單一入口，讓用戶只需 1～3 行程式就能完成「載入資料 → 診斷 → 建立病例 → 匯出 JSON / CSV」的完整流程。
 - **詳細說明**：請參考 [GYM6 README](./GYM6-prescriber-system/README.md)
+
+### 13. 裝飾者模式——服務探索/負載平衡機制
+- **子專案路徑**：`./GYM7-service-discovery/`
+- **主題簡介**：開發一個支援多種機制搭配的 Http Client 套件，包含服務探索（失效的 IP 10 分鐘後恢復）、輪流式負載平衡與黑名單。以裝飾者模式將每種機制做成可層層包裝的裝飾者，讓 Client 能任意排列組合，避免類別組合爆炸，擴充新機制或新的 Http Client 實作時也不需修改既有程式碼。
+- **詳細說明**：請參考 [GYM7 README](./GYM7-service-discovery/README.md)
 
 ---
 
