@@ -25,6 +25,7 @@
 | [`GYM6-prescriber-system/`](./GYM6-prescriber-system/) | **處方診斷系統** | 門面模式 (Facade Pattern) |
 | [`GYM7-service-discovery/`](./GYM7-service-discovery/) | **服務探索/負載平衡機制** | 裝飾者模式 (Decorator Pattern) |
 | [`GYM8-fsm/`](./GYM8-fsm/) | **社群機器人引擎＆有限狀態機框架 (魔王題)** | 狀態 / 複合 / 門面 / 責任鏈 (複合設計模式) |
+| [`GYM9A-computation-model/`](./GYM9A-computation-model/) | **計算模型** | 單體模式 (Singleton Pattern) |
 
 ---
 
@@ -99,6 +100,11 @@
 - **子專案路徑**：`./GYM8-fsm/`
 - **主題簡介**：開發一款社群機器人，依「正常、錄音、知識王」等狀態回應聊天、貼文與廣播事件。將狀態與轉移的重複邏輯萃取成支援任意深度子狀態機的有限狀態機框架，再以門面模式包裝成社群機器人模組，形成「FSM 模組 → 機器人模組 → 應用層」三層架構，讓開發者能以簡潔的語法定義機器人行為。
 - **詳細說明**：請參考 [GYM8 README](./GYM8-fsm/README.md)
+
+### 15. 單體模式——計算模型
+- **子專案路徑**：`./GYM9A-computation-model/`
+- **主題簡介**：開發一個計算模型套件，將大小為 1000 的向量乘上 1000 × 1000 的矩陣來完成線性轉換，並且只需新增矩陣檔就能擴充新的模型。以單體模式確保只有一個矩陣管理者，並搭配延遲載入與雙重檢查鎖定，讓昂貴的矩陣即使在多執行緒下也只會載入一次。
+- **詳細說明**：請參考 [GYM9A README](./GYM9A-computation-model/README.md)
 
 ---
 
