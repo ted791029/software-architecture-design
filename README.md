@@ -27,6 +27,7 @@
 | [`GYM8-fsm/`](./GYM8-fsm/) | **社群機器人引擎＆有限狀態機框架 (魔王題)** | 狀態 / 複合 / 門面 / 責任鏈 (複合設計模式) |
 | [`GYM9A-computation-model/`](./GYM9A-computation-model/) | **計算模型** | 單體模式 (Singleton Pattern) |
 | [`GYM9B-ascii-ui-theme/`](./GYM9B-ascii-ui-theme/) | **ASCII 介面主題** | 抽象工廠模式 (Abstract Factory Pattern) |
+| [`GYM9-genetic-algorithm/`](./GYM9-genetic-algorithm/) | **基因演算法套件** | 工廠方法模式 (Factory Method Pattern) |
 
 ---
 
@@ -111,6 +112,11 @@
 - **子專案路徑**：`./GYM9B-ascii-ui-theme/`
 - **主題簡介**：開發一個 ASCII 文字介面套件，支援按鈕、數字列表與文字三種控制項，以及基礎風與漂亮風兩種主題。以抽象工廠模式確保同一主題的控制項風格一致，並以策略模式抽換各控制項的呈現方式，只需一行程式碼就能切換主題，擴充新主題時也不需修改既有的控制項。
 - **詳細說明**：請參考 [GYM9B README](./GYM9B-ascii-ui-theme/README.md)
+
+### 17. 工廠方法模式——基因演算法套件
+- **子專案路徑**：`./GYM9-genetic-algorithm/`
+- **主題簡介**：開發一個基因演算法套件，將篩選、交配、變異的演化流程抽成共用的基礎，並以工廠生產排程與購物網站推薦兩個情境驗證。以工廠方法模式讓各情境決定要建立哪一種個體，搭配策略模式抽換演化的每個步驟，不需修改套件就能支援新的最佳化問題。
+- **詳細說明**：請參考 [GYM9 README](./GYM9-genetic-algorithm/README.md)
 
 ---
 
